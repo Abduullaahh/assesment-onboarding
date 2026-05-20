@@ -92,19 +92,33 @@
       We use imagesrcset + imagesizes so the browser picks the right
       responsive variant at preload time (no wasted bytes).
     {%- endcomment -%}
-    {%- if template.name == 'product' and product and product.featured_image -%}
+    {%- if template.name == 'product' and product -%}
+      {%- comment -%}
+        Prefer the selected variant's featured image so deep links like
+        /products/foo?variant=123 preload the image that is actually painted
+        as LCP. Falls back to the product-level featured image, and finally
+        the first gallery media's preview image so the preload still fires
+        for products whose variants have no per-variant image.
+      {%- endcomment -%}
       {%- liquid
-        assign lcp_img = product.featured_image
-        assign lcp_alt = lcp_img.alt | default: product.title | escape
+        assign lcp_img = product.selected_or_first_available_variant.featured_media.preview_image
+        if lcp_img == blank
+          assign lcp_img = product.featured_image
+        endif
+        if lcp_img == blank and product.media.size > 0
+          assign lcp_img = product.media[0].preview_image
+        endif
       -%}
-      <link
-        rel="preload"
-        as="image"
-        href="{{ lcp_img | image_url: width: 832 }}"
-        imagesrcset="{{ lcp_img | image_url: width: 240 }} 240w, {{ lcp_img | image_url: width: 352 }} 352w, {{ lcp_img | image_url: width: 832 }} 832w, {{ lcp_img | image_url: width: 1200 }} 1200w"
-        imagesizes="(min-width: 95rem) 65rem, (min-width: 750px) calc(100vw - 25rem - 40px - 24px - 40px), 100vw"
-        fetchpriority="high"
-      >
+      {%- if lcp_img != blank -%}
+        <link
+          rel="preload"
+          as="image"
+          href="{{ lcp_img | image_url: width: 832 }}"
+          imagesrcset="{{ lcp_img | image_url: width: 240 }} 240w, {{ lcp_img | image_url: width: 352 }} 352w, {{ lcp_img | image_url: width: 832 }} 832w, {{ lcp_img | image_url: width: 1200 }} 1200w, {{ lcp_img | image_url: width: 1920 }} 1920w"
+          imagesizes="(min-width: 95rem) 65rem, (min-width: 750px) calc(100vw - 25rem - 40px - 24px - 40px), 100vw"
+          fetchpriority="high"
+        >
+      {%- endif -%}
     {%- endif -%}
 
     {%- render 'stylesheets' -%}
