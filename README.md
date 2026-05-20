@@ -64,4 +64,6 @@ I explored five candidates (bundle builder rebuild, cart-drawer qty=0, mobile na
 
 ---
 
+Loom: https://www.loom.com/share/be76b8744dde410ba37d3e52b52a63c4
+
 _Original challenge README from `dintyo/xinzuo-theme-snapshot` is preserved in [`README.upstream.md`](./README.upstream.md) for setup steps._
